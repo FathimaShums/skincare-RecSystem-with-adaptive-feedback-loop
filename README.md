@@ -31,17 +31,14 @@ skincareRec/
 ├── data/
 │   └── international.csv     # Product ingredient and attribute dataset
 ├── models/
-│   ├── recommender.py        # Legacy score calculation logic
 │   ├── rules_engine.py       # Rule-based filtering (medical safety checks)
 │   ├── feedback_model.py     # Local JSON backup for user profile
-│   ├── feedbal.py            # Core Episodic Contextual Bandit model (FeedBAL)
-│   └── nlp_utils.py          # Natural Language Processing utilities
+│   └── feedbal.py            # Core Episodic Contextual Bandit model (FeedBAL)
 ├── simulation/
 │   └── user_simulator.py     # User simulators to generate ground-truth rewards for evaluation
 ├── evaluation/
 │   ├── evaluate.py           # Scientific evaluation script comparing FeedBAL to a static baseline
 │   ├── evaluate_realistic.py # Variant C simulator with 1-episode delayed feedback & MongoDB state saving
-│   ├── evaluate_ablation.py  # Ablation studies (Variants D and E: no temporal context, top-1 updates only)
 │   ├── metrics_summary*.txt  # Text files containing summarized evaluation metrics
 │   └── evaluation*.png       # Visual charts plotting learning curves, NDCG, and RMSE
 ├── tests/

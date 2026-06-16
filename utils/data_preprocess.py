@@ -11,7 +11,7 @@ def load_data():
     if "primary_category" in products.columns:
         products = products[products["primary_category"] == "Skincare"]
     
-    reviews = pd.read_csv("data/reviews.csv")
+    reviews = None
     
     products = encode_product_features(products)
     
@@ -58,6 +58,8 @@ def preprocess_products(products):
     return products
 
 def preprocess_reviews(reviews):
+    if reviews is None:
+        return None
     reviews["review_text"] = reviews["review_text"].fillna("").str.lower()
     return reviews
 

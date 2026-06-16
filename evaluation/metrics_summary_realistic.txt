@@ -3,20 +3,20 @@
 VARIANT C  (Per-user + 1-episode delayed feedback)
   Final Reward (Ep 12): 0.6633  |  Static: 0.2476
   Improvement over static: 167.90%
-  Final NDCG: 0.9930  |  Cold-start RMSE: 0.4635
+  Final NDCG: 0.9931  |  Cold-start RMSE: 0.3825
 
 PER-EPISODE PRECISION@5 TRACKING:
-  Episode  1:  Adaptive P@5: 0.8560  |  Static P@5: 0.4200
-  Episode  2:  Adaptive P@5: 0.9400  |  Static P@5: 0.4160
-  Episode  3:  Adaptive P@5: 0.9360  |  Static P@5: 0.4200
-  Episode  4:  Adaptive P@5: 0.9560  |  Static P@5: 0.4040
-  Episode  5:  Adaptive P@5: 0.9640  |  Static P@5: 0.4200
+  Episode  1:  Adaptive P@5: 0.9760  |  Static P@5: 0.4200
+  Episode  2:  Adaptive P@5: 0.9680  |  Static P@5: 0.4160
+  Episode  3:  Adaptive P@5: 0.9720  |  Static P@5: 0.4200
+  Episode  4:  Adaptive P@5: 0.9840  |  Static P@5: 0.4040
+  Episode  5:  Adaptive P@5: 0.9920  |  Static P@5: 0.4200
   Episode  6:  Adaptive P@5: 0.9720  |  Static P@5: 0.4280
   Episode  7:  Adaptive P@5: 0.9880  |  Static P@5: 0.4240
   Episode  8:  Adaptive P@5: 0.9880  |  Static P@5: 0.4200
   Episode  9:  Adaptive P@5: 0.9880  |  Static P@5: 0.4320
   Episode 10:  Adaptive P@5: 0.9840  |  Static P@5: 0.4080
-  Episode 11:  Adaptive P@5: 0.9680  |  Static P@5: 0.4200
-  Episode 12:  Adaptive P@5: 0.9880  |  Static P@5: 0.4160
+  Episode 11:  Adaptive P@5: 0.9720  |  Static P@5: 0.4200
+  Episode 12:  Adaptive P@5: 0.9920  |  Static P@5: 0.4160
 
 NOTE: Persisted user models directly to local MongoDB.
