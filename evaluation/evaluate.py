@@ -11,16 +11,31 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from models.feedbal import FeedBAL
 from models.rules_engine import SkincareRuleEngine
 from simulation.user_simulator import UserTruth, get_simulated_reward
-from utils.data_preprocess import load_data, preprocess_products
+from utils.data_preprocess import encode_product_features
+
+def load_products_only():
+    """Load and preprocess products only — skips the 268 MB reviews.csv unused in evaluation.
+    
+    Uses encode_product_features() (same as load_data()) to ensure the 18-dim
+    product_vector is generated correctly for FeedBAL ranking.
+    """
+    products_df = pd.read_csv(
+        os.path.join(os.path.dirname(__file__), "..", "data", "international.csv"),
+        low_memory=False
+    )
+    if "primary_category" in products_df.columns:
+        products_df = products_df[products_df["primary_category"] == "Skincare"]
+    products_df = encode_product_features(products_df)
+    return products_df
 
 def run_experiment(n_users=50, random_seed=42):
     # Lock seeds to ensure identical user generation across runs for robust scientific comparison
     random.seed(random_seed)
     np.random.seed(random_seed)
     
-    products_df, _ = load_data()
-    if "ingredients_clean" not in products_df.columns:
-        products_df = preprocess_products(products_df)
+    # Load products only — reviews.csv is not used in evaluation
+    print("Loading products...")
+    products_df = load_products_only()
         
     rule_engine = SkincareRuleEngine()
     
@@ -37,17 +52,24 @@ def run_experiment(n_users=50, random_seed=42):
     # Pre-cache product dictionaries once to massively speed up loop
     products_list = [p_series.to_dict() for _, p_series in products_df.iterrows()]
     
+    # Cache safe pools by (skin_type, concern) key — many users share the same profile type
+    safe_pool_cache = {}
+    
     for user_id in range(n_users):
         skin_type = random.choice(skin_types)
         concern = random.choice(concerns_list)
         profile = {"skin_type": skin_type, "concerns": [concern], "conditions": []}
         truth = UserTruth(skin_type, concern)
         
-        # Pre-calculate identical safe pool governed by Layer 1 bounds
-        safe_pool = []
-        for p_dict in products_list:
-            if rule_engine.evaluate(p_dict, profile)["score_modifier"] > -100.0:
-                safe_pool.append(p_dict)
+        # Use cached safe pool if already computed for this (skin_type, concern) combo
+        cache_key = (skin_type, concern)
+        if cache_key not in safe_pool_cache:
+            safe_pool = [
+                p_dict for p_dict in products_list
+                if rule_engine.evaluate(p_dict, profile)["score_modifier"] > -100.0
+            ]
+            safe_pool_cache[cache_key] = safe_pool
+        safe_pool = safe_pool_cache[cache_key]
                 
         if not safe_pool:
             continue

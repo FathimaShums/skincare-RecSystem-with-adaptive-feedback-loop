@@ -25,7 +25,16 @@ class FeedBAL:
         if alpha is None:
             alpha = self.alpha
             
-        self._init_product(product_id)
+        # Fast path: if product is not in self.A, it has never been updated.
+        # Its A is the default identity matrix + 1e-5*I, b is all zeros.
+        # The pseudo-inverse is exactly (1 / 1.00001) * I.
+        # b is zeros, so theta is zeros, mean_reward is 0.0.
+        # exploration_term = alpha * sqrt(context dot context / 1.00001)
+        if product_id not in self.A:
+            context = np.concatenate([user_vector, product_vector])
+            exploration_term = alpha * np.sqrt(np.sum(context ** 2) / 1.00001)
+            return exploration_term
+            
         A = self.A[product_id]
         b = self.b[product_id]
         
@@ -45,6 +54,7 @@ class FeedBAL:
         exploration_term = alpha * np.sqrt(context.dot(A_inv).dot(context))
         
         return mean_reward + exploration_term
+
 
     def update_episode(self, feedback_data):
         """
@@ -90,8 +100,7 @@ class FeedBAL:
         for c in conditions:
             vec.append(1.0 if c in current_conditions else 0.0)
             
-        # Total so far: 19 dimensions. We need 25 dimensions.
-        # Substitute the 6 dummy paddings with contextual temporal dimensions
+    
         seasons = ["Spring", "Summer", "Autumn", "Winter"]
         for s in seasons:
             vec.append(1.0 if s == season else 0.0)

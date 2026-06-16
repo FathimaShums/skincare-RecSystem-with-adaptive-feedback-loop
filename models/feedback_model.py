@@ -1,5 +1,17 @@
 import json
 import os
+import numpy as np
+
+class NumpyEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()
+        # You could also add handling for numpy floats/ints if needed
+        if isinstance(obj, np.integer):
+            return int(obj)
+        if isinstance(obj, np.floating):
+            return float(obj)
+        return super(NumpyEncoder, self).default(obj)
 
 class UserProfile:
     def __init__(self):
@@ -19,6 +31,6 @@ class UserProfile:
 
     def save(self):
         with open(self.profile_path, "w") as f:
-            json.dump(self.profile, f, indent=2)
+            json.dump(self.profile, f, cls=NumpyEncoder, indent=2)
 
     # Adaptive methods removed for now to focus on Ontology Layer
